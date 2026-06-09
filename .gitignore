@@ -11,3 +11,23 @@ dist/
 build/
 *.swp
 .coverage/
+
+# Python virtual environments (NEVER commit these)
+.venv/
+venv/
+env/
+
+# Database files (auto-generated)
+*.db
+*.sqlite
+*.sqlite3
+
+# Python cache
+*.pyc
+*.pyo
+__pycache__/
+.pytest_cache/
+
+# Frontend build
+frontend/dist/
+frontend/build/
