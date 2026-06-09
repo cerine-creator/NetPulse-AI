@@ -1,0 +1,66 @@
+version: '3.8'
+
+services:
+  # =========================================================================
+  # FASTAPI BACKEND SERVICE
+  # =========================================================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: network-platform-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:///./network_platform.db
+      - SECRET_KEY=your-secret-key-change-in-production
+      - DEBUG=True
+      - ENVIRONMENT=development
+    volumes:
+      - ./backend:/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    networks:
+      - network-platform
+
+  # =========================================================================
+  # REACT FRONTEND SERVICE
+  # =========================================================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: network-platform-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    volumes:
+      - ./frontend/src:/app/src
+    networks:
+      - network-platform
+    depends_on:
+      - backend
+
+  # =========================================================================
+  # POSTGRESQL DATABASE (OPTIONAL - uncomment when ready)
+  # =========================================================================
+  # db:
+  #   image: postgres:15-alpine
+  #   container_name: network-platform-db
+  #   environment:
+  #     POSTGRES_USER: postgres
+  #     POSTGRES_PASSWORD: postgres
+  #     POSTGRES_DB: network_platform
+  #   ports:
+  #     - "5432:5432"
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   networks:
+  #     - network-platform
+
+networks:
+  network-platform:
+    driver: bridge
+
+# volumes:
+#   postgres_data:
